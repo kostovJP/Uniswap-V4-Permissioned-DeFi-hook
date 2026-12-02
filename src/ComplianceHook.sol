@@ -10,15 +10,32 @@ import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import {BeforeSwapDelta, BeforeSwapDeltaLibrary} from "@uniswap/v4-core/src/types/BeforeSwapDelta.sol";
 
+// interface needed for actual user verificiation
+interface IMsgSender {
+    function msgSender() external view returns (address);
+}
+
 contract ComplianceHook is BaseHook {
     error NotVerified();
     error InvalidAttestation();
     error AttestationExpired();
+    error UntrustedRouter();
+    error WrongUser();
+    error NotOwner();
+
 
     address public immutable trustedSigner; // backend's address
+    address public immutable owner;
 
-    constructor(IPoolManager _poolManager, address _trustedSigner) BaseHook(_poolManager) {
+    mapping(address => bool) public trustedRouters;
+
+    // constructor(IPoolManager _poolManager, address _trustedSigner) BaseHook(_poolManager) {
+    //     trustedSigner = _trustedSigner;
+    // }
+
+    constructor(IPoolManager _poolManager, address _trustedSigner, address _owner) BaseHook(_poolManager) {
         trustedSigner = _trustedSigner;
+        owner = _owner;
     }
 
     // public --> A public function can be called externally and internally
@@ -46,14 +63,24 @@ contract ComplianceHook is BaseHook {
         });
     }
 
-    function _beforeSwap(address, PoolKey calldata, SwapParams calldata, bytes calldata hookData)
+    function setRouter(address router, bool trusted) external {
+        if (msg.sender != owner) revert NotOwner();
+        trustedRouters[router] = trusted;
+    }
+
+    function _beforeSwap(address sender, PoolKey calldata, SwapParams calldata, bytes calldata hookData)
         internal
         override
         returns (bytes4, BeforeSwapDelta, uint24)
     {
         if (hookData.length == 0) revert InvalidAttestation();
 
+        if (!trustedRouters[sender]) revert UntrustedRouter();
+        address swapper = IMsgSender(sender).msgSender();
+
         (address user, uint256 expiresAt, bytes memory sig) = abi.decode(hookData, (address, uint256, bytes));
+
+        if (swapper != user) revert WrongUser();
 
         if (block.timestamp > expiresAt) revert AttestationExpired();
 

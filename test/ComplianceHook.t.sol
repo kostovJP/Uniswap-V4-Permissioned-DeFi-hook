@@ -22,6 +22,11 @@ import {ComplianceHook} from "../src/ComplianceHook.sol";
 import {BaseTest} from "./utils/BaseTest.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 
+// one-function interface
+interface IMsgSender {
+    function msgSender() external view returns (address);
+}
+
 contract ComplianceHookTest is BaseTest {
     using EasyPosm for IPositionManager;
     using PoolIdLibrary for PoolKey;
@@ -53,10 +58,11 @@ contract ComplianceHookTest is BaseTest {
         );
 
         signer = vm.addr(signerPk);
-        bytes memory constructorArgs = abi.encode(poolManager, signer);
+        bytes memory constructorArgs = abi.encode(poolManager, signer, address(this));
 
         deployCodeTo("ComplianceHook.sol:ComplianceHook", constructorArgs, flags);
         hook = ComplianceHook(flags);
+        hook.setRouter(address(swapRouter), true);
 
         // create the pool
         poolKey = PoolKey(currency0, currency1, 3000, 60, IHooks(hook));
@@ -137,5 +143,28 @@ contract ComplianceHookTest is BaseTest {
     function test_NoHookData_Reverts() public {
         vm.expectRevert();
         _swap("");
+    }
+
+    // temporary test:
+    // checks if the router I am currently using, implements msgSender()
+    // msgSender() --> used to get the original user
+    function test_RouterHasMsgSender() public {
+        try IMsgSender(address(swapRouter)).msgSender() returns (address a) {
+            emit log_address(a); // implemented (returns 0 outside a swap)
+        } catch {
+            emit log("router does not implement msgSender");
+        }
+    }
+
+    function test_WrongWallet_Reverts() public {
+        // valid signature, but issued for someone other than the swapper
+        vm.expectRevert();
+        _swap(_attestation(address(0xBEEF), block.timestamp + 1 hours, signerPk));
+    }
+
+    function test_UntrustedRouter_Reverts() public {
+        hook.setRouter(address(swapRouter), false);
+        vm.expectRevert();
+        _swap(_attestation(address(this), block.timestamp + 1 hours, signerPk));
     }
 }
