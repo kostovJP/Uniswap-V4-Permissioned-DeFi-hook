@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1018" />
+    <title>Permissioned Swap</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div class="eyebrow">UNISWAP V4 · SEPOLIA</div>
+        <h1>Permissioned Swap</h1>
+        <p class="lede">Verify a wallet, receive a short lived attestation, and attach it to a swap.</p>
+      </header>
+
+      <section class="card">
+        <div class="section-title"><span>01</span><h2>Wallet and verification</h2></div>
+        <button id="connect">Connect wallet</button>
+        <p id="wallet" class="muted">No wallet connected</p>
+        <div class="row">
+          <button id="verify" disabled>Sign verification message</button>
+          <button id="attest" class="secondary" disabled>Get attestation</button>
+        </div>
+        <p class="hint">The demo uses an administrator approved mock KYC list. A wallet must be approved before signing.</p>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><span>02</span><h2>Swap configuration</h2></div>
+        <div class="grid">
+          <label>Token 0 address<input id="token0" placeholder="0x…" /></label>
+          <label>Token 1 address<input id="token1" placeholder="0x…" /></label>
+          <label>Input amount<input id="amount" type="number" min="0" step="any" value="0.01" /></label>
+          <label>Minimum output<input id="minimum" type="number" min="0" step="any" value="0" /></label>
+          <label>Pool fee<input id="fee" type="number" min="0" max="1000000" value="3000" /></label>
+          <label>Tick spacing<input id="spacing" type="number" value="60" /></label>
+        </div>
+        <label class="check"><input id="direction" type="checkbox" checked /> Swap token 0 for token 1</label>
+        <button id="swap" disabled>Approve input and swap</button>
+        <p class="hint">Use the token pair and fee/tick settings of an initialized pool containing the deployed hook.</p>
+      </section>
+
+      <div id="status" class="status" role="status">Connect a Sepolia wallet to begin.</div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

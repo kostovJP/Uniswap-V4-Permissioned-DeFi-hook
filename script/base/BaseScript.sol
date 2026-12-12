@@ -22,9 +22,9 @@ contract BaseScript is Script, Deployers {
     /////////////////////////////////////
     // --- Configure These ---
     /////////////////////////////////////
-    IERC20 internal constant token0 = IERC20(0x0165878A594ca255338adfa4d48449f69242Eb8F);
-    IERC20 internal constant token1 = IERC20(0xa513E6E4b8f2a923D98304ec87F64353C4D5C853);
-    IHooks constant hookContract = IHooks(address(0));
+    IERC20 internal token0;
+    IERC20 internal token1;
+    IHooks internal hookContract;
     /////////////////////////////////////
 
     Currency immutable currency0;
@@ -33,6 +33,17 @@ contract BaseScript is Script, Deployers {
     constructor() {
         // Make sure artifacts are available, either deploy or configure.
         deployArtifacts();
+
+        address configuredToken0 = vm.envOr("TOKEN0_ADDRESS", address(0x0165878A594ca255338adfa4d48449f69242Eb8F));
+        address configuredToken1 = vm.envOr("TOKEN1_ADDRESS", address(0xa513E6E4b8f2a923D98304ec87F64353C4D5C853));
+        if (configuredToken0 < configuredToken1) {
+            token0 = IERC20(configuredToken0);
+            token1 = IERC20(configuredToken1);
+        } else {
+            token0 = IERC20(configuredToken1);
+            token1 = IERC20(configuredToken0);
+        }
+        hookContract = IHooks(vm.envOr("HOOK_ADDRESS", address(0)));
 
         deployerAddress = getDeployer();
 
@@ -57,7 +68,7 @@ contract BaseScript is Script, Deployers {
         }
     }
 
-    function getCurrencies() internal pure returns (Currency, Currency) {
+    function getCurrencies() internal view returns (Currency, Currency) {
         require(address(token0) != address(token1));
 
         if (token0 < token1) {

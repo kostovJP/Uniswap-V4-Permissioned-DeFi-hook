@@ -1,0 +1,20 @@
+{
+  "name": "permissioned-defi-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "ethers": "^6.13.5"
+  },
+  "devDependencies": {
+    "vite": "^6.0.7"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
+  }
+}

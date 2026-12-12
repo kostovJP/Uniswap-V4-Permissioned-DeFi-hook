@@ -71,6 +71,7 @@ contract ComplianceHook is BaseHook {
     function _beforeSwap(address sender, PoolKey calldata, SwapParams calldata, bytes calldata hookData)
         internal
         override
+        view
         returns (bytes4, BeforeSwapDelta, uint24)
     {
         if (hookData.length == 0) revert InvalidAttestation();

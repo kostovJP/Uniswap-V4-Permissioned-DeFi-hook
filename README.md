@@ -1,5 +1,64 @@
 # Uniswap v4 Hook Template
 
+## Permissioned DeFi demo
+
+This repository contains a `beforeSwap` compliance hook, a FastAPI attestation service, and a small browser client. The service starts with a mock KYC allowlist controlled by an administrator; it does not connect to a real KYC provider. The prototype is unaudited and is for Sepolia testing only.
+
+### Backend
+
+Create a PostgreSQL database, copy `backend/.env.example` to `backend/.env` if one does not already exist, and set a fresh backend signing key, `DATABASE_URL`, `ADMIN_API_KEY`, and the deployed hook address. Existing `.env` files should be updated without overwriting their other local settings. The API creates its tables at startup; `backend/schema.sql` documents them.
+
+```bash
+backend/.venv/bin/pip install -r backend/requirements-dev.txt
+cd backend
+../backend/.venv/bin/uvicorn app:app --reload
+```
+
+Approve a demo wallet from a trusted local shell (this is the mock KYC decision):
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/admin/approve/<wallet-address> \
+  -H "X-Admin-API-Key: <ADMIN_API_KEY>"
+```
+
+The wallet can then connect to the frontend, sign a one-time challenge, and request an attestation. The API stores wallet status and challenge metadata only; it does not store KYC documents.
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Set the token addresses and pool parameters to an initialized Sepolia pool using the deployed hook. The Sepolia Hookmate router address is selected by the checked-in address map; the deploy preflight checks that it has code and answers `msgSender()`. The swap still requires the hook owner to trust that router.
+
+### Sepolia deployment
+
+Copy `.env.example` to `.env` if needed. Set `TRUSTED_SIGNER_ADDRESS` to the address derived from the backend signer key and provide deployed Sepolia token addresses for `TOKEN0_ADDRESS` and `TOKEN1_ADDRESS` before pool setup. Do not commit either real `.env` file. Use an encrypted Foundry keystore for the deployer.
+
+Run a simulation first and inspect its chain ID, Pool Manager, router, and predicted hook address:
+
+```bash
+forge script script/00_DeployHook.s.sol --rpc-url https://rpc.sepolia.ethpandaops.io --account deployer --sender <owner-address> --gas-estimate-multiplier 700
+```
+
+The deployment script rejects non-Sepolia chains, a mismatched Pool Manager, and routers without code or `msgSender()`. Add `--broadcast` only after reviewing the simulation and confirming the signer, owner, and funds. After deployment, set `HOOK_ADDRESS` in both local env files. Trust the router with the owner account using:
+
+```bash
+forge script script/04_TrustRouter.s.sol --rpc-url https://rpc.sepolia.ethpandaops.io --account deployer --sender <owner-address> --gas-estimate-multiplier 300
+```
+
+Add `--broadcast` to send the router-trust transaction. Then initialize the pool using real token addresses. Pool initialization and router trust are on-chain transactions.
+
+### Tests
+
+```bash
+forge build
+forge test -vv
+backend/.venv/bin/python -m pytest backend/test_api.py -q
+```
+
 **A template for writing Uniswap v4 Hooks 🦄**
 
 ### Get Started
