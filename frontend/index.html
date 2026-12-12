@@ -9,38 +9,55 @@
   <body>
     <main class="shell">
       <header>
-        <div class="eyebrow">UNISWAP V4 · SEPOLIA</div>
+        <div class="eyebrow">SEPOLIA TEST NETWORK</div>
         <h1>Permissioned Swap</h1>
-        <p class="lede">Verify a wallet, receive a short lived attestation, and attach it to a swap.</p>
+        <p class="lede">Complete the identity check, confirm your wallet, then swap test tokens.</p>
       </header>
 
+      <section id="status" class="status" role="status" aria-live="polite" aria-atomic="true">
+        <h2 id="statusTitle">Welcome</h2>
+        <p id="statusMessage">This test app needs a wallet connected to the Sepolia test network.</p>
+        <p id="nextLine"><strong id="nextLabel">Next:</strong> <span id="nextAction">choose “Connect wallet.”</span></p>
+      </section>
+
       <section class="card">
-        <div class="section-title"><span>01</span><h2>Wallet and verification</h2></div>
+        <div class="section-title"><span aria-hidden="true">01</span><h2>Connect and verify</h2></div>
         <button id="connect">Connect wallet</button>
         <p id="wallet" class="muted">No wallet connected</p>
+        <p id="network" class="muted">Connect a wallet to continue.</p>
         <div class="row">
-          <button id="verify" disabled>Sign verification message</button>
-          <button id="attest" class="secondary" disabled>Get attestation</button>
+          <button id="verify" disabled>Confirm wallet ownership</button>
+          <button id="startKyc" class="secondary" disabled>Start identity check</button>
+          <button id="refreshKyc" class="secondary" disabled>Refresh status</button>
+          <button id="attest" class="secondary" disabled>Get a swap pass</button>
         </div>
-        <p class="hint">The demo uses an administrator approved mock KYC list. A wallet must be approved before signing.</p>
+        <button id="resetDemo" class="secondary" disabled hidden>Reset demo verification</button>
+        <p class="hint">The identity check runs in Didit Sandbox. It is for this demo and does not perform a real KYC check. Wallet signatures confirm your address; they do not move funds.</p>
       </section>
 
       <section class="card">
-        <div class="section-title"><span>02</span><h2>Swap configuration</h2></div>
+        <div class="section-title"><span aria-hidden="true">02</span><h2>Set up your swap</h2></div>
         <div class="grid">
-          <label>Token 0 address<input id="token0" placeholder="0x…" /></label>
-          <label>Token 1 address<input id="token1" placeholder="0x…" /></label>
-          <label>Input amount<input id="amount" type="number" min="0" step="any" value="0.01" /></label>
-          <label>Minimum output<input id="minimum" type="number" min="0" step="any" value="0" /></label>
-          <label>Pool fee<input id="fee" type="number" min="0" max="1000000" value="3000" /></label>
-          <label>Tick spacing<input id="spacing" type="number" value="60" /></label>
+          <label>Pool Token 0 (CTB) address<input id="token0" autocomplete="off" spellcheck="false" value="0x87ffE789cE4a62014BA88DB95e7BD46B1eD5d9B9" aria-describedby="tokenHelp" /></label>
+          <label>Pool Token 1 (CTA) address<input id="token1" autocomplete="off" spellcheck="false" value="0x960bf89dD2793233A786f862B8561Dd9c2c709e2" aria-describedby="tokenHelp" /></label>
+          <p id="tokenHelp" class="field-help">These are the deployed Sepolia demo token addresses. Keep Token 0 and Token 1 in this order for the initialized pool.</p>
+          <label>Amount to swap (tokens)<input id="amount" type="number" min="0" step="any" value="0.01" inputmode="decimal" /></label>
+          <label>Minimum amount to receive<input id="minimum" type="number" min="0" step="any" value="0" inputmode="decimal" aria-describedby="minimumHelp" /></label>
+          <p id="minimumHelp" class="field-help">The swap will fail if the received amount is below this value. Zero accepts any output amount.</p>
         </div>
-        <label class="check"><input id="direction" type="checkbox" checked /> Swap token 0 for token 1</label>
-        <button id="swap" disabled>Approve input and swap</button>
-        <p class="hint">Use the token pair and fee/tick settings of an initialized pool containing the deployed hook.</p>
+        <details class="advanced">
+          <summary>Pool settings (advanced)</summary>
+          <div class="grid advanced-grid">
+            <label>Pool fee<input id="fee" type="number" min="0" max="1000000" value="3000" /></label>
+            <label>Tick spacing<input id="spacing" type="number" value="60" /></label>
+          </div>
+          <p class="field-help">Use the values supplied for the initialized demo pool.</p>
+        </details>
+        <label>Swap direction<select id="direction"><option value="0to1">CTB → CTA</option><option value="1to0">CTA → CTB</option></select></label>
+        <button id="swap" disabled>Approve token and swap</button>
+        <p id="passExpiry" class="hint"></p>
+        <p class="hint">Your wallet asks for token approval first, then asks you to confirm the swap. Each confirmation can use Sepolia test ETH for network fees.</p>
       </section>
-
-      <div id="status" class="status" role="status">Connect a Sepolia wallet to begin.</div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

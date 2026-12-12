@@ -20,3 +20,23 @@ CREATE TABLE IF NOT EXISTS wallet_nonces (
 
 CREATE INDEX IF NOT EXISTS wallet_nonces_address_created_idx
     ON wallet_nonces (address, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS didit_sessions (
+    session_id VARCHAR(64) PRIMARY KEY,
+    address VARCHAR(42) NOT NULL REFERENCES wallets(address),
+    status VARCHAR(32) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS didit_sessions_address_created_idx
+    ON didit_sessions (address, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS didit_webhook_events (
+    event_id VARCHAR(80) PRIMARY KEY,
+    session_id VARCHAR(64) NOT NULL,
+    received_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS didit_webhook_events_session_idx
+    ON didit_webhook_events (session_id);

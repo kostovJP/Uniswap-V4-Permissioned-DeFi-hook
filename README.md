@@ -2,11 +2,13 @@
 
 ## Permissioned DeFi demo
 
-This repository contains a `beforeSwap` compliance hook, a FastAPI attestation service, and a small browser client. The service starts with a mock KYC allowlist controlled by an administrator; it does not connect to a real KYC provider. The prototype is unaudited and is for Sepolia testing only.
+This repository contains a `beforeSwap` compliance hook, a FastAPI attestation service, and a small browser client. The backend can use Didit's hosted identity verification flow; an administrator-controlled mock approval remains available when Didit is not configured. The prototype is unaudited and is for Sepolia testing only.
 
 ### Backend
 
-Create a PostgreSQL database, copy `backend/.env.example` to `backend/.env` if one does not already exist, and set a fresh backend signing key, `DATABASE_URL`, `ADMIN_API_KEY`, and the deployed hook address. Existing `.env` files should be updated without overwriting their other local settings. The API creates its tables at startup; `backend/schema.sql` documents them.
+Create a PostgreSQL database, copy `backend/.env.example` to `backend/.env` if one does not already exist, and set a fresh backend signing key, `DATABASE_URL`, and the deployed hook address. Existing `.env` files should be updated without overwriting their other local settings. The API creates its tables at startup; `backend/schema.sql` documents them.
+
+To use Didit, create a sandbox application and publish a KYC workflow in the Didit console. Set `DIDIT_API_KEY`, `DIDIT_WORKFLOW_ID`, and `DIDIT_WEBHOOK_SECRET` in `backend/.env`. Register an HTTPS webhook destination for `status.updated` at `/api/webhooks/didit`; use a public HTTPS tunnel during local development. Configure the optional `DIDIT_CALLBACK_URL` to return the hosted flow to the frontend. The user first signs a wallet ownership challenge, then completes the hosted Didit flow. A signed Didit webhook updates KYC status; the browser callback is not treated as proof of approval. When Didit credentials are configured, manual mock-KYC approval is disabled.
 
 ```bash
 backend/.venv/bin/pip install -r backend/requirements-dev.txt
@@ -14,14 +16,23 @@ cd backend
 ../backend/.venv/bin/uvicorn app:app --reload
 ```
 
-Approve a demo wallet from a trusted local shell (this is the mock KYC decision):
+With Didit configured, users start verification from the frontend and complete the hosted flow. For mock mode only, approve a demo wallet from a trusted local shell:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/admin/approve/<wallet-address> \
   -H "X-Admin-API-Key: <ADMIN_API_KEY>"
 ```
 
-The wallet can then connect to the frontend, sign a one-time challenge, and request an attestation. The API stores wallet status and challenge metadata only; it does not store KYC documents.
+For a demo retry, the connected wallet can use **Reset demo verification** in the frontend and sign a one-time reset message. The backend verifies wallet ownership; no admin secret is exposed to the browser. A trusted local operator can also reset a wallet from the shell with the admin endpoint:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/admin/reset/<wallet-address> \
+  -H "X-Admin-API-Key: <ADMIN_API_KEY>"
+```
+
+The reset clears the local wallet approval, wallet proof, pending nonce, and linked Didit session so an old delayed webhook cannot restore the local approval. Then sign a fresh ownership message and start Didit again. Any attestation already issued remains usable until its signed expiry; the default lifetime is five minutes. This is a local prototype reset and does not erase identity records from Didit or revoke an already issued on-chain-compatible attestation.
+
+In Didit mode, the wallet signs a one-time challenge before starting KYC, then requests an attestation after Didit approves the session. In mock mode, an admin first approves the wallet. The API stores Didit session status and challenge metadata only; it does not store KYC documents.
 
 ### Frontend
 
