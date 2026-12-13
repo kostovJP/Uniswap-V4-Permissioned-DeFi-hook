@@ -3,62 +3,176 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1018" />
-    <title>Permissioned Swap</title>
+    <meta name="theme-color" content="#0B1118" />
+    <title>Permissioned Swap · Sepolia</title>
   </head>
   <body>
     <main class="shell">
-      <header>
-        <div class="eyebrow">SEPOLIA TEST NETWORK</div>
-        <h1>Permissioned Swap</h1>
-        <p class="lede">Complete the identity check, confirm your wallet, then swap test tokens.</p>
+      <header class="app-header">
+        <div class="brand-line">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <div>
+            <p class="eyebrow">PERMISSIONED SWAP</p>
+            <p class="network-badge"><span class="network-dot" aria-hidden="true"></span> Sepolia test network</p>
+          </div>
+        </div>
+        <h1>Swap with confidence.</h1>
+        <p class="lede">Verify your wallet, receive a temporary swap pass, then exchange test tokens.</p>
       </header>
 
-      <section id="status" class="status" role="status" aria-live="polite" aria-atomic="true">
-        <h2 id="statusTitle">Welcome</h2>
-        <p id="statusMessage">This test app needs a wallet connected to the Sepolia test network.</p>
-        <p id="nextLine"><strong id="nextLabel">Next:</strong> <span id="nextAction">choose “Connect wallet.”</span></p>
-      </section>
+      <nav class="progress-card" aria-label="Swap setup progress">
+        <ol class="progress-list" id="progress">
+          <li class="progress-step" data-step="1"><span class="progress-marker">1</span><span>Connect wallet</span></li>
+          <li class="progress-step" data-step="2"><span class="progress-marker">2</span><span>Identity check</span></li>
+          <li class="progress-step" data-step="3"><span class="progress-marker">3</span><span>Swap pass</span></li>
+          <li class="progress-step" data-step="4"><span class="progress-marker">4</span><span>Review and swap</span></li>
+        </ol>
+      </nav>
 
-      <section class="card">
-        <div class="section-title"><span aria-hidden="true">01</span><h2>Connect and verify</h2></div>
-        <button id="connect">Connect wallet</button>
-        <p id="wallet" class="muted">No wallet connected</p>
-        <p id="network" class="muted">Connect a wallet to continue.</p>
-        <div class="row">
-          <button id="verify" disabled>Confirm wallet ownership</button>
-          <button id="startKyc" class="secondary" disabled>Start identity check</button>
-          <button id="refreshKyc" class="secondary" disabled>Refresh status</button>
-          <button id="attest" class="secondary" disabled>Get a swap pass</button>
+      <section class="card workflow-card" id="walletStep" aria-labelledby="walletHeading">
+        <div class="card-heading">
+          <span class="step-kicker">STEP 01</span>
+          <div><h2 id="walletHeading">Connect your wallet</h2><p>Connect your browser wallet and confirm you own this address.</p></div>
+          <span class="state-pill muted-pill" id="walletPill">Not connected</span>
         </div>
-        <button id="resetDemo" class="secondary" disabled hidden>Reset demo verification</button>
-        <p class="hint">The identity check runs in Didit Sandbox. It is for this demo and does not perform a real KYC check. Wallet signatures confirm your address; they do not move funds.</p>
-      </section>
 
-      <section class="card">
-        <div class="section-title"><span aria-hidden="true">02</span><h2>Set up your swap</h2></div>
-        <div class="grid">
-          <label>Pool Token 0 (CTB) address<input id="token0" autocomplete="off" spellcheck="false" value="0x87ffE789cE4a62014BA88DB95e7BD46B1eD5d9B9" aria-describedby="tokenHelp" /></label>
-          <label>Pool Token 1 (CTA) address<input id="token1" autocomplete="off" spellcheck="false" value="0x960bf89dD2793233A786f862B8561Dd9c2c709e2" aria-describedby="tokenHelp" /></label>
-          <p id="tokenHelp" class="field-help">These are the deployed Sepolia demo token addresses. Keep Token 0 and Token 1 in this order for the initialized pool.</p>
-          <label>Amount to swap (tokens)<input id="amount" type="number" min="0" step="any" value="0.01" inputmode="decimal" /></label>
-          <label>Minimum amount to receive<input id="minimum" type="number" min="0" step="any" value="0" inputmode="decimal" aria-describedby="minimumHelp" /></label>
-          <p id="minimumHelp" class="field-help">The swap will fail if the received amount is below this value. Zero accepts any output amount.</p>
-        </div>
-        <details class="advanced">
-          <summary>Pool settings (advanced)</summary>
-          <div class="grid advanced-grid">
-            <label>Pool fee<input id="fee" type="number" min="0" max="1000000" value="3000" /></label>
-            <label>Tick spacing<input id="spacing" type="number" value="60" /></label>
+        <div class="wallet-summary">
+          <div class="wallet-icon" aria-hidden="true">◈</div>
+          <div class="wallet-details">
+            <span class="field-caption">WALLET</span>
+            <code id="wallet">Not connected</code>
           </div>
-          <p class="field-help">Use the values supplied for the initialized demo pool.</p>
-        </details>
-        <label>Swap direction<select id="direction"><option value="0to1">CTB → CTA</option><option value="1to0">CTA → CTB</option></select></label>
-        <button id="swap" disabled>Approve token and swap</button>
-        <p id="passExpiry" class="hint"></p>
-        <p class="hint">Your wallet asks for token approval first, then asks you to confirm the swap. Each confirmation can use Sepolia test ETH for network fees.</p>
+          <button id="copyWallet" class="icon-button" type="button" aria-label="Copy wallet address" title="Copy wallet address" disabled>Copy</button>
+        </div>
+        <div class="wallet-meta">
+          <span id="providerName">Provider: not connected</span>
+          <span id="networkName">Connect a wallet to continue</span>
+        </div>
+        <div class="action-row">
+          <button id="connect" type="button">Connect wallet</button>
+          <button id="changeWallet" type="button" class="secondary" hidden>Change wallet</button>
+          <button id="disconnect" type="button" class="quiet-button" hidden>Disconnect from app</button>
+        </div>
+        <div class="substep">
+          <div class="substep-heading"><span class="status-dot" id="ownershipDot"></span><h3>Wallet ownership</h3><span class="state-text" id="ownershipStatus">Waiting for wallet</span></div>
+          <p class="helper">A signature confirms you control this address. It is a message only; it does not send a transaction or move tokens.</p>
+          <button id="verify" type="button" class="secondary" disabled>Sign ownership message</button>
+          <p id="walletFeedback" class="inline-feedback" role="status" aria-live="polite">Connect a wallet to begin.</p>
+        </div>
       </section>
+
+      <section class="card workflow-card" id="kycStep" aria-labelledby="kycHeading">
+        <div class="card-heading">
+          <span class="step-kicker">STEP 02</span>
+          <div><h2 id="kycHeading">Identity verification</h2><p>Complete the identity check in Didit Sandbox.</p></div>
+          <span class="state-pill muted-pill" id="kycPill">Locked</span>
+        </div>
+        <p class="helper">This prototype uses Didit Sandbox. No real identity check is performed. Your wallet ownership and identity check are tracked separately.</p>
+        <div class="action-row">
+          <button id="startKyc" type="button" disabled>Start verification</button>
+          <button id="refreshKyc" type="button" class="secondary" disabled>Refresh status</button>
+          <button id="resetDemo" type="button" class="quiet-button" disabled hidden>Reset demo status</button>
+        </div>
+        <p id="resetHelp" class="helper reset-help" hidden>For a repeat demo only. This clears this app’s saved status; it does not delete Didit’s records.</p>
+        <p id="kycFeedback" class="inline-feedback" role="status" aria-live="polite">Confirm wallet ownership first to unlock this step.</p>
+      </section>
+
+      <section class="card workflow-card" id="attestationStep" aria-labelledby="attestationHeading">
+        <div class="card-heading">
+          <span class="step-kicker">STEP 03</span>
+          <div><h2 id="attestationHeading">Receive your swap pass</h2><p>Request a temporary pass after both checks are complete.</p></div>
+          <span class="state-pill muted-pill" id="attestationPill">Locked</span>
+        </div>
+        <p class="helper">This short-lived pass tells the swap contract that this wallet completed the required checks. It expires after a short time.</p>
+        <div class="action-row">
+          <button id="attest" type="button" disabled>Get attestation</button>
+        </div>
+        <p id="attestationFeedback" class="inline-feedback" role="status" aria-live="polite">Complete wallet ownership and identity verification first.</p>
+        <p id="passExpiry" class="expiry-text" hidden></p>
+      </section>
+
+      <section class="card swap-card" id="swapStep" aria-labelledby="swapHeading">
+        <div class="card-heading">
+          <span class="step-kicker">STEP 04</span>
+          <div><h2 id="swapHeading">Configure your swap</h2><p>Review the tokens and amount before approving the transaction.</p></div>
+          <span class="state-pill muted-pill" id="swapPill">Locked</span>
+        </div>
+
+        <fieldset id="swapFields" disabled aria-describedby="swapFeedback">
+          <legend class="visually-hidden">Swap details</legend>
+          <p class="pool-intro">This demo uses a fixed CTB/CTA pool. Choose which token you want to pay with.</p>
+          <div class="swap-panel">
+            <div class="swap-panel-label"><label for="amount">You pay</label><span id="payBalance" class="balance-note">Balance not available</span></div>
+            <div class="token-row">
+              <input id="amount" type="number" min="0" step="any" value="0.01" inputmode="decimal" aria-label="Amount to swap" />
+              <div class="direction-control">
+                <label for="direction" class="visually-hidden">Token to pay with</label>
+                <select id="direction" aria-label="Token to pay with">
+                  <option value="0to1">Pay with CTB</option>
+                  <option value="1to0">Pay with CTA</option>
+                </select>
+              </div>
+            </div>
+            <p class="contract-hint"><span id="payContract">Pool Token 0</span> · <code id="payTokenAddress">0x87ff…D5d9B9</code></p>
+          </div>
+
+          <div class="swap-panel receive-panel">
+            <div class="swap-panel-label"><span>You receive (estimated)</span><span id="receiveBalance" class="balance-note">Balance not available</span></div>
+            <div class="token-row">
+              <output id="estimatedOutput" class="estimated-output" aria-live="polite">—</output>
+              <span class="token-chip"><span id="receiveTokenIcon" class="token-token cta">A</span><span id="receiveToken">CTA</span></span>
+            </div>
+            <p id="quoteNote" class="contract-hint"><span id="receiveContract">Pool Token 1</span> · <code id="receiveTokenAddress">0x960b…c709e2</code> · A price quote is not available in this demo.</p>
+          </div>
+
+          <details class="advanced">
+            <summary>Advanced settings</summary>
+            <div class="grid advanced-grid">
+              <label>Minimum amount to receive<input id="minimum" type="number" min="0" step="any" value="0" inputmode="decimal" aria-describedby="minimumHelp" /></label>
+              <label>Pool fee<input id="fee" type="number" min="0" max="1000000" value="3000" title="Fee configured for the initialized pool" /></label>
+              <label>Tick spacing<input id="spacing" type="number" value="60" title="Tick spacing configured for the initialized pool" /></label>
+              <label>Pool Token 0 address<input id="token0" autocomplete="off" spellcheck="false" value="0x87ffE789cE4a62014BA88DB95e7BD46B1eD5d9B9" /></label>
+              <label>Pool Token 1 address<input id="token1" autocomplete="off" spellcheck="false" value="0x960bf89dD2793233A786f862B8561Dd9c2c709e2" /></label>
+            </div>
+            <p id="minimumHelp" class="field-help">The swap will fail if the received amount is below this value. Zero accepts any output amount.</p>
+            <p class="field-help">Token addresses, fee, and tick spacing must match the initialized Sepolia pool.</p>
+          </details>
+
+          <div class="swap-help"><span class="info-mark" aria-hidden="true">i</span><p>If token approval is needed, your wallet will ask for it first. Then confirm the swap. This demo requests an unlimited allowance for its router. Wallet transactions can take time to confirm and use Sepolia test ETH for network fees.</p></div>
+          <button id="reviewSwap" type="button" class="swap-submit" disabled>Review swap</button>
+        </fieldset>
+        <p id="swapFeedback" class="inline-feedback" role="status" aria-live="polite">Get an attestation to unlock the swap form.</p>
+        <div id="transactionResult" class="transaction-result" hidden>
+          <span id="transactionDot" class="status-dot success-dot"></span><span id="transactionMessage"></span>
+          <code id="transactionHash"></code><button id="copyHash" type="button" class="text-button">Copy transaction hash</button>
+        </div>
+      </section>
+
+      <footer class="app-footer">Demo only · Sepolia testnet · Never use real funds</footer>
     </main>
+
+    <dialog id="reviewDialog" class="review-dialog" aria-labelledby="reviewTitle">
+      <form method="dialog">
+        <p class="step-kicker">TRANSACTION REVIEW</p>
+        <h2 id="reviewTitle">Review your swap</h2>
+        <p class="helper">Check the details before asking your wallet to approve and send the swap.</p>
+        <dl class="review-details">
+          <div><dt>You pay</dt><dd id="reviewPay"></dd></div>
+          <div><dt>You receive</dt><dd id="reviewReceive"></dd></div>
+          <div><dt>Minimum received</dt><dd id="reviewMinimum"></dd></div>
+          <div><dt>Pool fee</dt><dd id="reviewFee"></dd></div>
+          <div><dt>Tick spacing</dt><dd id="reviewSpacing"></dd></div>
+          <div><dt>Token allowance</dt><dd>Unlimited router approval</dd></div>
+          <div><dt>Network</dt><dd>Sepolia testnet</dd></div>
+        </dl>
+        <div class="dialog-actions">
+          <button id="cancelReview" type="button" class="secondary">Go back</button>
+          <button id="confirmSwap" type="button">Continue to wallet</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
